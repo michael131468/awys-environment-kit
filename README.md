@@ -1,0 +1,159 @@
+# awys-environment-kit
+
+Template project for maintaining container definitions for AWYS (Agentic Workflow Your Stuff) environments.
+
+## Overview
+
+AWYS environments are containers that agents run inside, with a fixed set of tools, skills, and context assets. This kit provides:
+
+1. **`awys-base-image/`** - The foundation image (Fedora + Pi agentic harness) that all environments extend
+2. **A pattern for defining your own environments** - Duplicate and customize for your needs
+
+## Quick Start
+
+### Building the Base Image
+
+```sh
+podman build -t awys-base-image:latest awys-base-image/
+```
+
+Or with Docker:
+
+```sh
+docker build -t awys-base-image:latest awys-base-image/
+```
+
+### Running the Base Image
+
+```sh
+podman run -it --rm awys-base-image:latest
+```
+
+This drops you into the Pi agent runtime.
+
+## Creating Your Own Environment
+
+To create a custom environment, duplicate the base image pattern and extend it with your specific tools.
+
+### Step 1: Create a New Directory
+
+```sh
+mkdir my-python-env
+```
+
+### Step 2: Create a Containerfile
+
+Create `my-python-env/Containerfile`:
+
+```dockerfile
+FROM awys-base-image:latest
+
+# Install your tools
+RUN dnf install -y python3 python3-pip && dnf clean all
+
+# Install Python packages
+RUN pip3 install pytest requests
+
+# Add custom skills or configuration
+COPY skills/ /opt/skills/
+
+WORKDIR /workspace
+CMD ["pi"]
+```
+
+### Step 3: Build Your Environment
+
+```sh
+podman build -t my-python-env:latest my-python-env/
+```
+
+### Step 4: Run Your Environment
+
+```sh
+podman run -it --rm -v $(pwd):/workspace my-python-env:latest
+```
+
+## Example Environments
+
+Here are some environment patterns you might create:
+
+### Python Development
+
+```dockerfile
+FROM awys-base-image:latest
+RUN dnf install -y python3 python3-pip git && dnf clean all
+RUN pip3 install uv pytest black ruff
+CMD ["pi"]
+```
+
+### Node.js Development
+
+```dockerfile
+FROM awys-base-image:latest
+RUN dnf install -y nodejs24 git && dnf clean all
+RUN npm install -g typescript eslint prettier
+CMD ["pi"]
+```
+
+### Rust Development
+
+```dockerfile
+FROM awys-base-image:latest
+RUN dnf install -y rust cargo git && dnf clean all
+CMD ["pi"]
+```
+
+### Multi-Language
+
+```dockerfile
+FROM awys-base-image:latest
+RUN dnf install -y python3 python3-pip nodejs24 git && dnf clean all
+RUN pip3 install pytest && npm install -g typescript
+CMD ["pi"]
+```
+
+## Directory Structure
+
+```
+awys-environment-kit/
+├── README.md
+├── build.sh                    # Build helper script
+├── awys-base-image/            # Base image definition
+│   └── Containerfile           # Fedora + Pi
+└── my-custom-env/              # Your custom environment (create this)
+    ├── Containerfile           # FROM awys-base-image + your tools
+    └── skills/                 # Optional: custom skills
+```
+
+## Design Principles
+
+| Principle | Rationale |
+|-----------|-----------|
+| **Images are built locally or in CI** | AWYS never builds containers - you control the build process |
+| **Registry is the integration point** | Push images to any OCI registry, AWYS pulls from there |
+| **Base image provides the agent runtime** | Environments only add tools - Pi handles agent execution |
+| **Pin your versions** | Use specific tags (`awys-base-image:1.0.0`) not `:latest` in production |
+
+## Base Image Contents
+
+The `awys-base-image` provides:
+
+| Component | Purpose |
+|-----------|---------|
+| Fedora 44 | Base OS with dnf, coreutils, shell tools |
+| Node.js 24 | Runtime for Pi |
+| Pi (`@earendil-works/pi-coding-agent`) | Agent runtime - execution loop, tool dispatch |
+
+## Publishing to a Registry
+
+```sh
+# Tag for your registry
+podman tag my-python-env:latest ghcr.io/OWNER/awys-env-python:1.0.0
+
+# Push
+podman push ghcr.io/OWNER/awys-env-python:1.0.0
+```
+
+## License
+
+MIT

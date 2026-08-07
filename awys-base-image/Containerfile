@@ -1,0 +1,12 @@
+FROM fedora:44
+
+# Install Node.js 24 (pi.dev requires Node 22.19.0+)
+RUN dnf install -y nodejs24 && dnf clean all
+
+# Install pi.dev coding agent
+RUN npm install -g @earendil-works/pi-coding-agent
+
+# Set working directory
+WORKDIR /workspace
+
+CMD ["pi"]
