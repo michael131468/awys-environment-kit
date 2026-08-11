@@ -14,12 +14,23 @@ AWYS environments are containers that agents run inside, with a fixed set of too
 ### Building the Base Image
 
 ```sh
-podman build -t awys-base-image:latest containers/awys-base-image/
+./build.sh awys-base-image
 ```
 
-Or with Docker:
+`build.sh` uses `podman` if present and falls back to `docker`. With no
+arguments it builds every definition under `containers/`:
 
 ```sh
+./build.sh                            # build everything, tagged :latest
+./build.sh -t 1.0.0 awys-base-image   # tag a specific version
+./build.sh --no-cache                 # rebuild from scratch
+./build.sh --help                     # all options
+```
+
+Or invoke the engine directly:
+
+```sh
+podman build -t awys-base-image:latest containers/awys-base-image/
 docker build -t awys-base-image:latest containers/awys-base-image/
 ```
 
@@ -64,8 +75,10 @@ CMD ["pi"]
 ### Step 3: Build Your Environment
 
 ```sh
-podman build -t my-python-env:latest containers/my-python-env/
+./build.sh my-python-env
 ```
+
+Anything under `containers/` with a `Containerfile` is picked up automatically.
 
 ### Step 4: Run Your Environment
 
@@ -117,7 +130,7 @@ CMD ["pi"]
 ```
 awys-environment-kit/
 ├── README.md
-├── build.sh                        # Build helper script
+├── build.sh                        # Builds anything under containers/
 └── containers/                     # All container definitions live here
     ├── awys-base-image/            # Base image definition
     │   └── Containerfile           # Fedora + Pi
