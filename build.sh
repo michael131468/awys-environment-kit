@@ -11,6 +11,7 @@ CONTAINERS_DIR="$REPO_ROOT/containers"
 TAG=latest
 ENGINE=
 CACHE_FLAG=
+LIST_ONLY=0
 
 die() {
 	echo "build.sh: $*" >&2
@@ -28,12 +29,14 @@ Options:
   -t, --tag TAG        tag to apply (default: latest)
   -e, --engine ENGINE  container engine to use (default: podman, else docker)
       --no-cache       build without using cached layers
+  -l, --list           list the available definitions, one per line, and exit
   -h, --help           show this help
 
 Examples:
   ./build.sh                              # build everything, tagged :latest
   ./build.sh awys-base-image              # build just the base image
   ./build.sh -t 1.0.0 awys-base-image     # tag it 1.0.0
+  ./build.sh --list                       # what would be built
 EOF
 }
 
@@ -78,6 +81,9 @@ while [ $# -gt 0 ]; do
 	--no-cache)
 		CACHE_FLAG=--no-cache
 		;;
+	-l | --list)
+		LIST_ONLY=1
+		;;
 	-*)
 		die "unknown option: $1 (try --help)"
 		;;
@@ -87,6 +93,14 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
+
+[ -d "$CONTAINERS_DIR" ] || die "containers/ not found at $CONTAINERS_DIR"
+
+# Listing is pure discovery, so it needs no container engine.
+if [ "$LIST_ONLY" -eq 1 ]; then
+	discover
+	exit 0
+fi
 
 if [ -n "$ENGINE" ]; then
 	command -v "$ENGINE" >/dev/null 2>&1 || die "engine not found: $ENGINE"
@@ -100,7 +114,6 @@ else
 	[ -n "$ENGINE" ] || die "no container engine found; install podman or docker"
 fi
 
-[ -d "$CONTAINERS_DIR" ] || die "containers/ not found at $CONTAINERS_DIR"
 [ -n "$names" ] || names=$(discover)
 [ -n "$names" ] || die "no container definitions found in containers/"
 

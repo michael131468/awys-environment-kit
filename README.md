@@ -131,6 +131,8 @@ CMD ["pi"]
 awys-environment-kit/
 ├── README.md
 ├── build.sh                        # Builds anything under containers/
+├── .github/workflows/
+│   └── build-images.yml            # CI: builds, and publishes to GHCR
 └── containers/                     # All container definitions live here
     ├── awys-base-image/            # Base image definition
     │   └── Containerfile           # Fedora + Pi
@@ -160,6 +162,8 @@ The `awys-base-image` provides:
 
 ## Publishing to a Registry
 
+### Manually
+
 ```sh
 # Tag for your registry
 podman tag my-python-env:latest ghcr.io/OWNER/awys-env-python:1.0.0
@@ -167,6 +171,40 @@ podman tag my-python-env:latest ghcr.io/OWNER/awys-env-python:1.0.0
 # Push
 podman push ghcr.io/OWNER/awys-env-python:1.0.0
 ```
+
+### With GitHub Actions
+
+`.github/workflows/build-images.yml` builds every definition under
+`containers/`, one matrix job each, and smoke-tests the result with
+`pi --version` before anything is published. It picks up new directories
+automatically - it asks `build.sh --list` what exists rather than hardcoding
+names.
+
+| Trigger | Behaviour |
+|---------|-----------|
+| Pull request | Build and smoke test only, no push |
+| Push to the default branch | Build, smoke test, then push to GHCR |
+| Manual run (`workflow_dispatch`) | Build; push only if you tick the `push` input |
+
+Builds run on buildx with `cache-from/to: type=gha`, so layers are reused
+across runs instead of reinstalling the toolchain every time. Tags come from
+`docker/metadata-action`:
+
+| Tag | When |
+|-----|------|
+| `sha-<short>` | Always |
+| `<branch>` | Branch pushes |
+| `pr-<number>` | Pull requests |
+| `latest` | Default branch only |
+| `<version>` | Pushing a semver git tag (e.g. `v1.0.0` -> `1.0.0`) |
+
+`metadata-action` also stamps the standard `org.opencontainers.image.*` labels.
+Authentication uses the built-in `GITHUB_TOKEN`, so no secrets need
+configuring - but note that GHCR packages are **private on first publish**;
+make the package public in its settings if AWYS pulls anonymously.
+
+`build.sh` remains the local, zero-CI path: same Containerfiles, podman
+instead of buildx.
 
 ## License
 
