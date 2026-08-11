@@ -120,7 +120,9 @@ jobs:
           push: false
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
+          # No annotations here: a single-platform local export has no index to
+          # annotate, and buildx errors out rather than ignoring them. This
+          # image only exists for the smoke test; the push below is annotated.
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
