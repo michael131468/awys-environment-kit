@@ -32,9 +32,9 @@ All AWYS environments are built on top of **`awys-base-image`**, which combines:
 - **Fedora** (upstream) — the base OS
 - **Pi** — the agentic harness that provides the agent runtime
 
-This base image lives in this repository (`base/` directory) and is built and
-pushed by the kit's CI. Environment authors write Containerfiles that `FROM`
-this image, adding their specific tools, skills, and configuration.
+This base image lives in this repository (`containers/awys-base-image/`) and is
+built and pushed by the kit's CI. Environment authors write Containerfiles that
+`FROM` this image, adding their specific tools, skills, and configuration.
 
 The base image reference is hardcoded in each environment's Containerfile —
 users pin to a specific version tag and update manually when upgrading. See
@@ -91,11 +91,12 @@ A separate thin template repo can be added later if there's demand for the
 awys-environment-kit/
 ├── README.md
 ├── LICENSE
-├── base/                             # AWYS base image (Fedora + Pi)
-│   ├── Containerfile                 # FROM fedora:latest, installs Pi
-│   ├── VERSION                       # semver for the base image
-│   └── rootfs/                       # files to COPY into the image
-│       └── ...
+├── containers/                       # container definitions
+│   └── awys-base-image/              # AWYS base image (Fedora + Pi)
+│       ├── Containerfile             # FROM fedora:latest, installs Pi
+│       ├── VERSION                   # semver for the base image
+│       └── rootfs/                   # files to COPY into the image
+│           └── ...
 ├── bin/
 │   └── awys-env                      # single entrypoint, subcommands
 ├── lib/
@@ -123,7 +124,7 @@ awys-environment-kit/
 
 ---
 
-## 3.1. The base image (`base/`)
+## 3.1. The base image (`containers/awys-base-image/`)
 
 The AWYS base image is the foundation for all AWYS environments. It is
 built from this repository and published to the same registry as environments.
@@ -146,7 +147,8 @@ built from this repository and published to the same registry as environments.
 
 **Versioning:**
 
-The base image version lives in `base/VERSION` (semver). Tags produced:
+The base image version lives in `containers/awys-base-image/VERSION` (semver).
+Tags produced:
 
 - `:<version>` — from VERSION file
 - `:<git-sha>` — short SHA
@@ -325,10 +327,12 @@ Init repo, LICENSE, README skeleton, `shellcheck` config. Copy §1's decision
 table into the README so the reasoning survives.
 
 **Phase 1 — Base image**
-Create `base/Containerfile` (FROM fedora, install Pi agentic harness),
-`base/VERSION`, and any `base/rootfs/` files needed. The base image must be
+Create `containers/awys-base-image/Containerfile` (FROM fedora, install Pi
+agentic harness), `containers/awys-base-image/VERSION`, and any
+`containers/awys-base-image/rootfs/` files needed. The base image must be
 buildable with plain `podman build`.
-*Done when:* `podman build -t awys-base-image:local base/` succeeds and the
+*Done when:* `podman build -t awys-base-image:local containers/awys-base-image/`
+succeeds and the
 resulting image can run `pi --version` (or equivalent smoke test).
 
 **Phase 2 — Manifest**
@@ -362,7 +366,8 @@ awys-env validate` passes.
 
 **Phase 7 — GitHub CI (base image)**
 Add `build-base.yml` workflow that builds and pushes `awys-base-image` on
-changes to `base/`. Triggers on push to main and manual dispatch.
+changes to `containers/awys-base-image/`. Triggers on push to main and manual
+dispatch.
 *Done when:* the base image lands in GHCR.
 
 **Phase 8 — GitHub CI (environments)**

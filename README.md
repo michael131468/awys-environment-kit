@@ -6,7 +6,7 @@ Template project for maintaining container definitions for AWYS (Agentic Workflo
 
 AWYS environments are containers that agents run inside, with a fixed set of tools, skills, and context assets. This kit provides:
 
-1. **`awys-base-image/`** - The foundation image (Fedora + Pi agentic harness) that all environments extend
+1. **`containers/awys-base-image/`** - The foundation image (Fedora + Pi agentic harness) that all environments extend
 2. **A pattern for defining your own environments** - Duplicate and customize for your needs
 
 ## Quick Start
@@ -14,13 +14,13 @@ AWYS environments are containers that agents run inside, with a fixed set of too
 ### Building the Base Image
 
 ```sh
-podman build -t awys-base-image:latest awys-base-image/
+podman build -t awys-base-image:latest containers/awys-base-image/
 ```
 
 Or with Docker:
 
 ```sh
-docker build -t awys-base-image:latest awys-base-image/
+docker build -t awys-base-image:latest containers/awys-base-image/
 ```
 
 ### Running the Base Image
@@ -38,12 +38,12 @@ To create a custom environment, duplicate the base image pattern and extend it w
 ### Step 1: Create a New Directory
 
 ```sh
-mkdir my-python-env
+mkdir containers/my-python-env
 ```
 
 ### Step 2: Create a Containerfile
 
-Create `my-python-env/Containerfile`:
+Create `containers/my-python-env/Containerfile`:
 
 ```dockerfile
 FROM awys-base-image:latest
@@ -64,7 +64,7 @@ CMD ["pi"]
 ### Step 3: Build Your Environment
 
 ```sh
-podman build -t my-python-env:latest my-python-env/
+podman build -t my-python-env:latest containers/my-python-env/
 ```
 
 ### Step 4: Run Your Environment
@@ -117,12 +117,13 @@ CMD ["pi"]
 ```
 awys-environment-kit/
 ├── README.md
-├── build.sh                    # Build helper script
-├── awys-base-image/            # Base image definition
-│   └── Containerfile           # Fedora + Pi
-└── my-custom-env/              # Your custom environment (create this)
-    ├── Containerfile           # FROM awys-base-image + your tools
-    └── skills/                 # Optional: custom skills
+├── build.sh                        # Build helper script
+└── containers/                     # All container definitions live here
+    ├── awys-base-image/            # Base image definition
+    │   └── Containerfile           # Fedora + Pi
+    └── my-custom-env/              # Your custom environment (create this)
+        ├── Containerfile           # FROM awys-base-image + your tools
+        └── skills/                 # Optional: custom skills
 ```
 
 ## Design Principles
