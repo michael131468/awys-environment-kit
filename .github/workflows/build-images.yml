@@ -91,6 +91,12 @@ jobs:
             type=ref,event=pr
             type=semver,pattern={{version}}
             type=raw,value=latest,enable={{is_default_branch}}
+          # Without these, title and description default to the *repository*,
+          # so every image in containers/ would claim the same identity.
+          labels: |
+            org.opencontainers.image.title=${{ matrix.image }}
+            org.opencontainers.image.description=AWYS container image: ${{ matrix.image }}
+            org.opencontainers.image.licenses=MIT
 
       # Built into the local daemon first so the smoke test runs before
       # anything is published.
@@ -103,6 +109,7 @@ jobs:
           push: false
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -130,6 +137,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha
 
       - name: Summary
