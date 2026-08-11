@@ -83,6 +83,10 @@ jobs:
       - name: Compute tags and labels
         id: meta
         uses: docker/metadata-action@v5
+        env:
+          # Annotate the index as well as the child manifest -- registry UIs
+          # read the index, and by default only manifests are annotated.
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
           images: ${{ steps.vars.outputs.repo }}
           tags: |
@@ -94,6 +98,13 @@ jobs:
           # Without these, title and description default to the *repository*,
           # so every image in containers/ would claim the same identity.
           labels: |
+            org.opencontainers.image.title=${{ matrix.image }}
+            org.opencontainers.image.description=AWYS container image: ${{ matrix.image }}
+            org.opencontainers.image.licenses=MIT
+          # The labels input above does not feed the annotations output, so the
+          # same values have to be repeated here or the manifest keeps the
+          # repository-derived defaults.
+          annotations: |
             org.opencontainers.image.title=${{ matrix.image }}
             org.opencontainers.image.description=AWYS container image: ${{ matrix.image }}
             org.opencontainers.image.licenses=MIT
